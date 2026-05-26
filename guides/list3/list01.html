@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>游戏攻略 - 游戏攻略平台</title>
+  <link rel="stylesheet" href="list.css">
+  <script src="../../scroll.js"></script>
+</head>
+
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar1">
+    <div class="nav1">
+      <a href="../../index/index.html"><img src="../../images/log2-removebg-preview.png" alt="Logo"></a>
+      <ul>
+        <li><a href="../../index/index.html">首页</a></li>
+        <li><a href="../../games/games.html">游戏集合</a></li>
+        <li><a href="../../guides/guides.html">攻略</a></li>
+        <li><a href="../../news/news.html">新闻</a></li>
+        <li><a href="../../contact/contact.html">联系我们</a></li>
+      </ul>
+    </div>
+  </nav>
+  <!-- 主体内容 -->
+  <main class="container">
+    <section class="game-guides">
+      <div class="guide-header">
+        <h1>《PORTAL2》游戏攻略</h1>
+      </div>
+      <article class="guide">
+        <h2>第一章：理性拜访</h2>
+        <h3>00-集装箱之旅</h3>
+        <p>在游戏开始后，跟随系统广播，进行移动镜头，聚焦镜头，查看壁画最后睡眠等简单操作。
+
+          如果你听不懂广播中的英语，可以尝试暂停游戏，打开选项菜单中的“音频”，将“字幕说明”打开。
+
+          这样屏幕下方就会出现NPC的谈话内容。</p>
+        <img src="../../images/list3-1-1.jpg" alt="">
+        <p>与Wheatley交谈，了解基础的世界剧情。
+          然后你所住的房间开始崩塌，当它坠落到谷底时，开始第一关的探索。</p>
+        <img src="../../images/list3-1-2.jpg" alt="">
+        <p>当你来到00号试炼房间时，可以了解游戏的基础机制。
+
+          从黄色的传送门进入，可以来到蓝色的传送门，反之亦成立。</p>
+        <img src="../../images/list3-1-3.jpg" alt="">
+
+        <p>红色的按钮需要按下去，才可以激活对应电路上的机关。
+
+          通常情况下，你需要找到附近的石块，并将它们放到红色按钮上才可以完成这项解谜。
+
+          除此之外，打开远处的逃生门才是完成挑战房间的最终胜利。
+
+          以后每个关卡都会有逃生门，只有通过一系列的解谜打开它之后，你才能离开这个挑战房间。</p>
+        <img src="../../images/list3-1-4.jpg" alt="">
+
+        <p>从逃生门离开后，坐上电梯离开这里，即可完成这个关卡的挑战。</p>
+        <img src="../../images/list3-1-5.jpg" alt="">
+      </article>
+      <!-- 导航栏 -->
+      <div class="navigation-buttons">
+        <a href="../../index/index.html" class="nav-button">返回首页</a>
+        <a href="list02.html" class="nav-button">下一页</a>
+      </div>
+  </main>
+  <!-- 快速定位 -->
+  <div class="quick-navigation" id="quickNav">
+    <button onclick="scrollToTop()" class="btn btn-primary quick-nav-button">回到顶部</button>
+    <button onclick="scrollToBottom()" class="btn btn-secondary quick-nav-button">到底部</button>
+  </div>
+  <!-- 底部信息 -->
+  </section>
+
+  <footer>
+    <p>&copy; 2024 游戏攻略平台. All rights reserved.</p>
+  </footer>
+</body>
+<script>
+  window.onscroll = function () {
+    var arrows = document.getElementById("scroll-arrows");
+    if (document.body.scrollTop > 60 || document.documentElement.scrollTop > 60) {
+      arrows.style.display = "block";
+    } else {
+      arrows.style.display = "none";
+    }
+
+    // 检查是否滚动到页面底部
+    if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight) {
+      arrows.style.display = "none"; // 滚动到最底部时隐藏箭头
+    }
+  };
+</script>
+
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>游戏详情 - 爱游平台</title>
+  <link rel="stylesheet" href="introduction.css">
+  <script src="../../scroll.js"></script>
+</head>
+
+<body>
+  <nav class="navbar1">
+    <div class="nav1">
+      <a href="../../index/index.html"><img src="../../images/log2-removebg-preview.png" alt="Logo"></a>
+      <ul>
+        <li><a href="../../index/index.html">首页</a></li>
+        <li><a href="../../games/games.html">游戏集合</a></li>
+        <li><a href="../../guides/guides.html">攻略</a></li>
+        <li><a href="../../news/news.html">新闻</a></li>
+        <li><a href="../../contact/contact.html">联系我们</a></li>
+        <li><a href="../../auth/login.html">登录/注册</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container" id="game-detail">
+    <section class="game-info">
+      <div class="game-header" id="game-header"></div>
+      <div class="game-description">
+        <h2>游戏简介</h2>
+        <div id="game-desc"></div>
+      </div>
+      <div class="game-screenshots" id="game-guides-section">
+        <h2>相关攻略</h2>
+        <div id="game-guides-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>关于我们</h3>
+        <p>这是我的毕业设计希望你们喜欢，本平台是致力于为玩家提供高质量的游戏体验。</p>
+      </div>
+      <div class="footer-section">
+        <h3>联系我们</h3>
+        <p>邮箱: contact@hnyz.com</p>
+        <p>电话: +123 456 7890</p>
+      </div>
+      <div class="footer-section">
+        <h3>关注我们</h3>
+        <ul class="social-links">
+          <li>抖音:@test</li>
+          <li>微博:@test</li>
+          <li>小红书:@test</li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>法律声明</h3>
+        <p>版权所有 © 2024 爱游平台。保留所有权利。</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var id = new URLSearchParams(window.location.search).get('id');
+      if (id) {
+        loadGameDetail(id);
+      } else {
+        document.getElementById('game-detail').innerHTML = '<p style="text-align:center;padding:40px;">缺少游戏ID参数</p>';
+      }
+    });
+
+    async function loadGameDetail(id) {
+      try {
+        var gameRes = await window.Api.getGameById(id);
+        var game = gameRes.data;
+        document.title = game.title + ' - 爱游平台';
+
+        var dateStr = game.releaseDate || '';
+        if (dateStr && dateStr.indexOf('T') > 0) dateStr = dateStr.split('T')[0];
+
+        document.getElementById('game-header').innerHTML =
+          '<h1>' + game.title + '</h1>' +
+          '<div class="main-image-container">' +
+          '<img src="' + (game.coverImage || '../../images/log2-removebg-preview.png') + '" alt="' + game.title + '" style="width:1160px;height:650px;">' +
+          '<div class="main-image-overlay"><p>' + (game.description || '') + '</p></div>' +
+          '</div>' +
+          (game.releaseDate ? '<p>发行日期：' + dateStr + '</p>' : '') +
+          (game.developer ? '<p>开发商：' + game.developer + '</p>' : '') +
+          (game.publisher ? '<p>发行商：' + game.publisher + '</p>' : '');
+
+        document.getElementById('game-desc').innerHTML = '<p>' + (game.description || '暂无简介') + '</p>';
+
+        // 加载关联攻略
+        var guidesRes = await window.Api.getGuidesByGame(id);
+        var guides = guidesRes.data;
+        var guidesHtml = '';
+        if (guides.length) {
+          guidesHtml = '<ul style="list-style:none;padding:0;">' + guides.map(function (gd) {
+            return '<li style="margin:8px 0;padding:10px;background:#f9f9f9;border-radius:8px;">' +
+              '<a href="../../guides/detail.html?id=' + gd.id + '" style="font-size:16px;">' +
+              '第' + gd.chapterNum + '章：' + gd.title + '</a>' +
+              ' <span style="color:#999;font-size:14px;">阅读 ' + (gd.views || 0) + '</span></li>';
+          }).join('') + '</ul>';
+        } else {
+          guidesHtml = '<p style="color:#999;">暂无相关攻略</p>';
+        }
+        document.getElementById('game-guides-list').innerHTML = guidesHtml;
+
+      } catch (e) {
+        console.error('加载游戏详情失败:', e);
+        document.getElementById('game-detail').innerHTML = '<p style="text-align:center;padding:40px;color:red;">加载失败，请检查后端服务是否启动。</p>';
+      }
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>攻略详情 - 爱游平台</title>
+  <link rel="stylesheet" href="list1/list.css">
+  <script src="../scroll.js"></script>
+</head>
+
+<body>
+  <nav class="navbar1">
+    <div class="nav1">
+      <a href="../index/index.html"><img src="../images/log2-removebg-preview.png" alt="Logo"></a>
+      <ul>
+        <li><a href="../index/index.html">首页</a></li>
+        <li><a href="../games/games.html">游戏集合</a></li>
+        <li><a href="../guides/guides.html">攻略</a></li>
+        <li><a href="../news/news.html">新闻</a></li>
+        <li><a href="../contact/contact.html">联系我们</a></li>
+        <li><a href="../auth/login.html">登录/注册</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container" id="guide-detail">
+    <section class="game-guides">
+      <div class="guide-header" id="guide-header"></div>
+      <div class="guide" id="guide-content"></div>
+      <div class="navigation-buttons" id="guide-nav"></div>
+    </section>
+  </main>
+
+  <div class="quick-navigation" id="quickNav">
+    <button class="quick-nav-button btn btn-secondary" onclick="scrollToTop()">Top</button>
+    <button class="quick-nav-button btn btn-dark" onclick="scrollToBottom()">Bottom</button>
+  </div>
+
+  <footer>
+    <p>版权所有 © 2024 爱游平台。保留所有权利。</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var id = new URLSearchParams(window.location.search).get('id');
+      if (id) {
+        loadGuideDetail(id);
+      } else {
+        document.getElementById('guide-detail').innerHTML = '<p style="text-align:center;padding:80px;">缺少攻略ID参数</p>';
+      }
+    });
+
+    async function loadGuideDetail(id) {
+      try {
+        var res = await window.Api.getGuideById(id);
+        var guide = res.data;
+        var gameName = guide.game ? guide.game.title : '';
+        document.title = (guide.title || '攻略详情') + ' - 爱游平台';
+
+        document.getElementById('guide-header').innerHTML =
+          '<h1>' + gameName + '</h1>' +
+          '<h2>第' + guide.chapterNum + '章：' + guide.title + '</h2>' +
+          '<p style="color:#999;">阅读量：' + (guide.views || 0) + '</p>';
+
+        document.getElementById('guide-content').innerHTML =
+          '<div>' + (guide.content || '暂无内容') + '</div>';
+
+        // 加载上/下一章导航
+        if (guide.game && guide.game.id) {
+          try {
+            var chaptersRes = await window.Api.getGuidesByGame(guide.game.id);
+            var chapters = chaptersRes.data;
+            var idx = -1;
+            for (var i = 0; i < chapters.length; i++) {
+              if (chapters[i].id === guide.id) { idx = i; break; }
+            }
+            var navHtml = '';
+            if (idx > 0) {
+              navHtml += '<a href="../guides/detail.html?id=' + chapters[idx - 1].id + '" class="nav-button">上一章：' + chapters[idx - 1].title + '</a>';
+            } else {
+              navHtml += '<span></span>';
+            }
+            if (idx < chapters.length - 1) {
+              navHtml += '<a href="../guides/detail.html?id=' + chapters[idx + 1].id + '" class="nav-button">下一章：' + chapters[idx + 1].title + '</a>';
+            }
+            document.getElementById('guide-nav').innerHTML = navHtml;
+          } catch (e) {
+            console.error('加载章节导航失败:', e);
+          }
+        }
+      } catch (e) {
+        console.error('加载攻略详情失败:', e);
+        document.getElementById('guide-detail').innerHTML = '<p style="text-align:center;padding:80px;color:red;">加载失败，请检查后端服务是否启动。</p>';
+      }
+    }
+  </script>
+</body>
+
+</html>

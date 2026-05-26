@@ -1,0 +1,155 @@
+.navbar1 {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    height: 60px;
+    border-bottom: 0.5px solid #999;
+    z-index: 1000;
+  }
+/* 攻略页面基础样式 */
+.guides-page {
+    max-width: 1200px;
+    margin: 120px auto;
+    padding: 0 20px;
+}
+.guides-title {
+    text-align: center;
+    margin-bottom: 40px;
+    color: #333;
+    font-size: 2.5em;
+    font-weight: bold;
+}
+
+/* 热门游戏攻略卡片样式 */
+.guides-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    margin-bottom: 50px;
+}
+
+.guide-card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transition: transform 0.3s;
+}
+
+.guide-card:hover {
+    transform: translateY(-5px);
+}
+
+.guide-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.guide-card h3 {
+    padding: 15px;
+    margin: 0;
+    background: #f8f9fa;
+    border-bottom: 1px solid #eee;
+    font-size: 1.3em;
+    text-align: center;
+}
+
+.guide-links {
+    padding: 15px;
+}
+
+.guide-links a {
+    display: block;
+    padding: 8px 0;
+    color: #666;
+    text-decoration: none;
+    transition: color 0.3s;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.guide-links a:hover {
+    color: #007bff;
+    padding-left: 5px;
+}
+/* 章节标题样式 */
+.guides-section h2 {
+    color: #333;
+    font-size: 1.8em;
+    margin: 40px 0 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #007bff;
+}
+
+/* 最新攻略列表样式 */
+.latest-guides-list {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    margin-top: 20px;
+}
+
+.latest-guide-item {
+    display: flex;
+    align-items: center;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+    transition: background-color 0.3s;
+}
+
+.latest-guide-item:hover {
+    background-color: #f8f9fa;
+}
+
+.latest-guide-item:last-child {
+    border-bottom: none;
+}
+
+.latest-guide-item .date {
+    color: #999;
+    margin-right: 20px;
+    min-width: 100px;
+    font-size: 0.9em;
+}
+
+.latest-guide-item a {
+    flex: 1;
+    color: #333;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.latest-guide-item a:hover {
+    color: #007bff;
+}
+
+.latest-guide-item .tag {
+    margin-left: 20px;
+    padding: 3px 10px;
+    background: #f8f9fa;
+    border-radius: 15px;
+    font-size: 0.85em;
+    color: #666;
+    border: 1px solid #eee;
+}
+
+/* 响应式适配 */
+@media (max-width: 768px) {
+    .guides-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .latest-guide-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .latest-guide-item .date {
+        margin-bottom: 5px;
+    }
+
+    .latest-guide-item .tag {
+        margin-left: 0;
+        margin-top: 5px;
+    }
+}

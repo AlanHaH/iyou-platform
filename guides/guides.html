@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏攻略 - 爱游平台</title>
+    <link rel="stylesheet" href="../index/index.css">
+    <link rel="stylesheet" href="guides.css">
+    <link rel="stylesheet" href="../bootstrap-4.6.0-dist/css/bootstrap.css">
+    <script src="../bootstrap-4.6.0-dist/js/jquery-3.5.1.slim.min.js"></script>
+    <script src="../bootstrap-4.6.0-dist/js/bootstrap.min.js"></script>
+    <script src="../scroll.js"></script>
+</head>
+
+<body>
+    <nav class="navbar1">
+        <div class="nav1">
+            <a href="../index/index.html"><img src="../images/log2-removebg-preview.png" alt="Logo"></a>
+            <ul>
+                <li><a href="../index/index.html">首页</a></li>
+                <li><a href="../games/games.html">游戏集合</a></li>
+                <li><a href="../guides/guides.html">攻略</a></li>
+                <li><a href="../news/news.html">新闻</a></li>
+                <li><a href="../contact/contact.html">联系我们</a></li>
+                <li><a href="../auth/login.html">登录/注册</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="guides-page">
+        <h1 class="guides-title">游戏攻略大全</h1>
+
+        <!-- 热门游戏攻略 -->
+        <div class="guides-section">
+            <h2>热门游戏攻略</h2>
+            <div class="guides-grid" id="guides-grid"></div>
+        </div>
+
+        <!-- 最新攻略 -->
+        <div class="latest-guides">
+            <h2>最新攻略</h2>
+            <div class="latest-guides-list" id="latest-guides-list"></div>
+        </div>
+    </div>
+
+    <div class="footer" id="contact">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>关于我们</h3>
+                <p>这是我的毕业设计希望你们喜欢，本平台是致力于为玩家提供高质量的游戏体验。</p>
+            </div>
+            <div class="footer-section">
+                <h3>联系我们</h3>
+                <p>邮箱: contact@hnyz.com</p>
+                <p>电话: +123 456 7890</p>
+            </div>
+            <div class="footer-section">
+                <h3>关注我们</h3>
+                <ul class="social-links">
+                    <li>抖音:@test</li>
+                    <li>微博:@test</li>
+                    <li>小红书:@test</li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>法律声明</h3>
+                <p>版权所有 © 2024 爱游平台。保留所有权利。</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            loadGuidesPage();
+        });
+
+        async function loadGuidesPage() {
+            try {
+                // 获取所有游戏，用于渲染攻略卡片
+                var gamesRes = await window.Api.getGames();
+                var games = gamesRes.data;
+
+                // 渲染游戏攻略卡片（取前 4 个游戏）
+                var grid = document.getElementById('guides-grid');
+                var shownGames = games.slice(0, 4);
+                if (!shownGames.length) {
+                    grid.innerHTML = '<p>暂无攻略数据</p>';
+                } else {
+                    var cardsHtml = '';
+                    for (var i = 0; i < shownGames.length; i++) {
+                        var g = shownGames[i];
+                        var guideRes = await window.Api.getGuidesByGame(g.id);
+                        var guides = guideRes.data;
+                        var linksHtml = guides.length
+                            ? guides.map(function (gd) {
+                                return '<a href="./detail.html?id=' + gd.id + '">第' + gd.chapterNum + '章：' + gd.title + '</a>';
+                              }).join('')
+                            : '<p style="color:#999;">暂无攻略</p>';
+                        cardsHtml +=
+                            '<div class="guide-card">' +
+                            '<img src="' + (g.coverImage || '../images/log2-removebg-preview.png') + '" alt="' + g.title + '">' +
+                            '<h3>' + g.title + '</h3>' +
+                            '<div class="guide-links">' + linksHtml + '</div>' +
+                            '</div>';
+                    }
+                    grid.innerHTML = cardsHtml || '<p>暂无攻略数据</p>';
+                }
+
+                // 渲染最新攻略列表
+                var latestRes = await window.Api.getGuidesLatest();
+                var latestGuides = latestRes.data;
+                var latestList = document.getElementById('latest-guides-list');
+                if (!latestGuides.length) {
+                    latestList.innerHTML = '<p>暂无最新攻略</p>';
+                } else {
+                    var tags = ['新手向', '剧情向', '战斗向', '解谜向', '装备向', '探索向', '合作向', '培养向', '结局向', '进阶向'];
+                    latestList.innerHTML = latestGuides.slice(0, 10).map(function (gd, i) {
+                        var dateStr = gd.createdAt ? gd.createdAt.substring(0, 10) : '';
+                        var gameName = gd.game ? gd.game.title : '';
+                        return (
+                            '<div class="latest-guide-item">' +
+                            '<span class="date">' + dateStr + '</span>' +
+                            '<a href="./detail.html?id=' + gd.id + '">《' + gameName + '》' + gd.title + '</a>' +
+                            '<span class="tag">' + (tags[i % tags.length]) + '</span>' +
+                            '</div>'
+                        );
+                    }).join('');
+                }
+            } catch (e) {
+                console.error('加载攻略页失败:', e);
+                document.getElementById('guides-grid').innerHTML = '<p class="text-danger">无法加载攻略数据，请检查后端服务是否启动。</p>';
+            }
+        }
+    </script>
+</body>
+
+</html>

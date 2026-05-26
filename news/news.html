@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏新闻 - 爱游平台</title>
+    <link rel="stylesheet" href="../index/index.css">
+    <link rel="stylesheet" href="../bootstrap-4.6.0-dist/css/bootstrap.css">
+    <script src="../bootstrap-4.6.0-dist/js/jquery-3.5.1.slim.min.js"></script>
+    <script src="../bootstrap-4.6.0-dist/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="news.css">
+    <script src="../scroll.js"></script>
+</head>
+
+<body>
+    <nav class="navbar1">
+        <div class="nav1">
+            <a href="../index/index.html"><img src="../images/log2-removebg-preview.png" alt="Logo"></a>
+            <ul>
+                <li><a href="../index/index.html">首页</a></li>
+                <li><a href="../games/games.html">游戏集合</a></li>
+                <li><a href="../guides/guides.html">攻略</a></li>
+                <li><a href="../news/news.html">新闻</a></li>
+                <li><a href="../contact/contact.html">联系我们</a></li>
+                <li><a href="../auth/login.html">登录/注册</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="news-container">
+        <div class="news-main-content">
+            <!-- 头条新闻轮播 -->
+            <div class="news-carousel">
+                <div id="newsCarousel" class="carousel slide" data-ride="carousel">
+                    <ol class="carousel-indicators" id="carousel-indicators"></ol>
+                    <div class="carousel-inner" id="carousel-inner"></div>
+                    <a class="carousel-control-prev" href="#newsCarousel" role="button" data-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </a>
+                    <a class="carousel-control-next" href="#newsCarousel" role="button" data-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="news-content-wrapper">
+                <!-- 左侧新闻列表 -->
+                <div class="news-list">
+                    <section class="news-section">
+                        <h2 class="section-title">热门新闻</h2>
+                        <div class="news-grid" id="news-grid"></div>
+                    </section>
+                </div>
+                <!-- 右侧边栏 -->
+                <aside class="news-sidebar">
+                    <div class="hot-ranking">
+                        <h3>热门排行</h3>
+                        <ul id="hot-ranking"></ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer" id="contact">
+        <p>&copy; 2024 爱游平台. All rights reserved.</p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            loadNewsPage();
+        });
+
+        async function loadNewsPage() {
+            try {
+                var [headlinesRes, allNewsRes, hotRes] = await Promise.all([
+                    window.Api.getNewsHeadlines(),
+                    window.Api.getNews(),
+                    window.Api.getNewsHot()
+                ]);
+                renderHeadlineCarousel(headlinesRes.data);
+                renderNewsGrid(allNewsRes.data);
+                renderHotRanking(hotRes.data);
+            } catch (e) {
+                console.error('加载新闻页失败:', e);
+                document.getElementById('news-grid').innerHTML = '<p class="text-danger">无法加载新闻数据，请检查后端服务是否启动。</p>';
+            }
+        }
+
+        function renderHeadlineCarousel(headlines) {
+            var indicators = document.getElementById('carousel-indicators');
+            var inner = document.getElementById('carousel-inner');
+            if (!headlines.length) {
+                inner.innerHTML = '<div class="carousel-item active"><img src="../images/news3.png"></div>';
+                return;
+            }
+            var html = '';
+            for (var i = 0; i < headlines.length; i++) {
+                var n = headlines[i];
+                indicators.innerHTML += '<li data-target="#newsCarousel" data-slide-to="' + i + '"' + (i === 0 ? ' class="active"' : '') + '></li>';
+                html +=
+                    '<div class="carousel-item' + (i === 0 ? ' active' : '') + '">' +
+                    '<a href="./detail.html?id=' + n.id + '">' +
+                    '<img src="' + (n.coverImage || '../images/news3.png') + '" alt="' + n.title + '">' +
+                    '<div class="carousel-caption">' +
+                    '<span class="news-tag featured">头条</span>' +
+                    '<h2>' + n.title + '</h2>' +
+                    '</div></a></div>';
+            }
+            inner.innerHTML = html;
+        }
+
+        function renderNewsGrid(newsList) {
+            var grid = document.getElementById('news-grid');
+            if (!newsList.length) { grid.innerHTML = '<p>暂无新闻</p>'; return; }
+            grid.innerHTML = newsList.map(function (n) {
+                var dateStr = n.createdAt ? n.createdAt.substring(0, 10) : '';
+                return (
+                    '<article class="news-card">' +
+                    '<a href="./detail.html?id=' + n.id + '">' +
+                    '<div class="news-card-image">' +
+                    '<img src="' + (n.coverImage || '../images/news1.webp') + '" alt="' + n.title + '">' +
+                    (n.isHeadline ? '<span class="news-tag hot">头条</span>' : '') +
+                    '</div>' +
+                    '<div class="news-card-content">' +
+                    '<h3>' + n.title + '</h3>' +
+                    '<p>' + (n.content ? n.content.replace(/<[^>]*>/g, '').substring(0, 60) + '...' : '') + '</p>' +
+                    '<div class="news-meta"><span class="news-date">' + dateStr + '</span><span class="news-views">阅读: ' + (n.views || 0) + '</span></div>' +
+                    '</div></a></article>'
+                );
+            }).join('');
+        }
+
+        function renderHotRanking(newsList) {
+            var list = document.getElementById('hot-ranking');
+            if (!newsList.length) { list.innerHTML = '<li>暂无数据</li>'; return; }
+            list.innerHTML = newsList.map(function (n, i) {
+                return (
+                    '<li>' +
+                    '<span class="rank-num">' + (i + 1) + '</span>' +
+                    '<a href="./detail.html?id=' + n.id + '">' + n.title + '</a>' +
+                    '<span class="view-count">' + (n.views || 0) + '</span></li>'
+                );
+            }).join('');
+        }
+    </script>
+</body>
+
+</html>

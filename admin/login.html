@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员登录 - 爱游平台</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <style>
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            background-color: #f0f2f5;
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        .login-container {
+            display: flex; justify-content: center; align-items: center; height: 100%;
+        }
+        .login-card {
+            width: 380px; padding: 30px; background: #fff; border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        }
+        .login-card h2 {
+            text-align: center; margin-bottom: 30px; color: #303133;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="app">
+        <div class="login-card">
+            <h2>爱游后台管理</h2>
+            <el-form :model="form" :rules="rules" ref="loginForm">
+                <el-form-item prop="username">
+                    <el-input v-model="form.username" placeholder="用户名" prefix-icon="el-icon-user"></el-input>
+                </el-form-item>
+                <el-form-item prop="password">
+                    <el-input v-model="form.password" type="password" placeholder="密码" prefix-icon="el-icon-lock" @keyup.enter.native="handleLogin"></el-input>
+                </el-form-item>
+                <el-form-item>
+                    <el-button type="primary" style="width:100%" @click="handleLogin" :loading="loading">登 录</el-button>
+                </el-form-item>
+                <el-alert v-if="errorMsg" :title="errorMsg" type="error" show-icon></el-alert>
+            </el-form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        axios.defaults.baseURL = 'http://localhost:8080/api';
+
+        new Vue({
+            el: '#app',
+            data: {
+                loading: false,
+                errorMsg: '',
+                form: { username: 'admin', password: '' },
+                rules: {
+                    username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+                    password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
+                }
+            },
+            methods: {
+                handleLogin: function () {
+                    var self = this;
+                    this.$refs.loginForm.validate(function (valid) {
+                        if (!valid) return;
+                        self.loading = true;
+                        self.errorMsg = '';
+                        axios.post('/auth/login', self.form)
+                            .then(function (res) {
+                                localStorage.setItem('iyou_token', res.data.token);
+                                localStorage.setItem('iyou_username', res.data.username);
+                                localStorage.setItem('iyou_role', res.data.role);
+                                window.location.href = 'index.html';
+                            })
+                            .catch(function (err) {
+                                self.loading = false;
+                                self.errorMsg = (err.response && err.response.data && err.response.data.error)
+                                    ? err.response.data.error : '登录失败，请检查后端服务是否启动';
+                            });
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>

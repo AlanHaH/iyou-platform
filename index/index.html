@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>爱游平台</title>
+  <link rel="stylesheet" href="./index.css">
+  <link rel="stylesheet" href="../bootstrap-4.6.0-dist/css/bootstrap.css">
+  <script src="../bootstrap-4.6.0-dist/js/jquery-3.5.1.slim.min.js"></script>
+  <script src="../bootstrap-4.6.0-dist/js/bootstrap.min.js"></script>
+  <script src="../scroll.js"></script>
+</head>
+
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar1">
+    <div class="nav1">
+      <a href="./index.html"><img src="../images/log2-removebg-preview.png" alt="Logo"></a>
+      <ul>
+        <li><a href="./index.html">首页</a></li>
+        <li><a href="../games/games.html">游戏集合</a></li>
+        <li><a href="../guides/guides.html">攻略</a></li>
+        <li><a href="../news/news.html">新闻</a></li>
+        <li><a href="../contact/contact.html">联系我们</a></li>
+        <li id="auth-nav-item"><a href="../auth/login.html">登录/注册</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 轮播图 -->
+  <div id="lbt" class="carousel slide" data-ride="carousel" data-interval="3000" style="width: 100%; height: auto;">
+    <!-- 轮播图指示器 -->
+    <ol class="carousel-indicators" id="carousel-indicators"></ol>
+    <!-- 查看上一张 -->
+    <a href="#lbt" class="carousel-control-prev" role="button" data-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </a>
+    <!-- 查看下一张 -->
+    <a href="#lbt" class="carousel-control-next" role="button" data-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </a>
+    <!-- 轮播图内容 -->
+    <div class="carousel-inner" id="carousel-inner" style="width: 100%; height: auto;"></div>
+  </div>
+
+  <!-- 内容-->
+  <div class="content">
+    <!-- 游戏展示 -->
+    <div class="section games-section">
+      <h2>游戏展示</h2>
+      <div class="section-header">
+        <hr class="section-divider">
+        <a href="../games/games.html" class="section-more">更多 ></a>
+      </div>
+      <div class="games-grid" id="games-grid"></div>
+    </div>
+    <!-- 攻略展示 -->
+    <div class="section guides-section">
+      <h2>游戏攻略</h2>
+      <div class="section-header">
+        <hr class="section-divider">
+        <a href="../guides/guides.html" class="section-more">更多 ></a>
+      </div>
+      <div class="guides-container" id="guides-container"></div>
+    </div>
+    <!-- 新闻展示 -->
+    <div class="section news-section">
+      <h2>最近新闻</h2>
+      <div class="section-header">
+        <hr class="section-divider">
+        <a href="../news/news.html" class="section-more">更多 ></a>
+      </div>
+      <div class="news-items" id="news-items"></div>
+    </div>
+  </div>
+
+  <!-- 底部 -->
+  <div class="footer" id="contact">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>关于我们</h3>
+        <p>这是我的毕业设计希望你们喜欢，本平台是致力于为玩家提供高质量的游戏体验。</p>
+      </div>
+      <div class="footer-section">
+        <h3>联系我们</h3>
+        <p>邮箱: contact@hnyz.com</p>
+        <p>电话: +123 456 7890</p>
+      </div>
+      <div class="footer-section">
+        <h3>关注我们</h3>
+        <ul class="social-links">
+          <li>抖音:@test</li>
+          <li>微博:@test</li>
+          <li>小红书:@test</li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>法律声明</h3>
+        <p>版权所有 © 2024 爱游平台。保留所有权利。</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      updateAuthNav();
+      loadHomePage();
+    });
+
+    function updateAuthNav() {
+      var navItem = document.getElementById('auth-nav-item');
+      if (window.Auth && window.Auth.isLoggedIn()) {
+        navItem.innerHTML = '<a href="../auth/login.html">欢迎, ' + window.Auth.getUsername() + '</a>';
+      }
+    }
+
+    async function loadHomePage() {
+      try {
+        var [headlinesRes, gamesRes, allNewsRes] = await Promise.all([
+          window.Api.getNewsHeadlines(),
+          window.Api.getGames(),
+          window.Api.getNews()
+        ]);
+        renderCarousel(headlinesRes.data);
+        renderGameGrid(gamesRes.data);
+        renderNewsList(allNewsRes.data.slice(0, 5));
+        loadGuideBoxes(gamesRes.data.slice(0, 3));
+      } catch (e) {
+        console.error('加载首页数据失败:', e);
+      }
+    }
+
+    function renderCarousel(headlines) {
+      var indicators = document.getElementById('carousel-indicators');
+      var inner = document.getElementById('carousel-inner');
+      if (!headlines.length) {
+        // 默认占位
+        inner.innerHTML = '<div class="carousel-item active"><img src="../images/hsh-h500.png" style="width:100%;height:auto;"></div>';
+        return;
+      }
+      var slidesHtml = '';
+      headlines.forEach(function (news, i) {
+        indicators.innerHTML += '<li data-target="#lbt" data-slide-to="' + i + '"' + (i === 0 ? ' class="active"' : '') + '></li>';
+        slidesHtml +=
+          '<div class="carousel-item' + (i === 0 ? ' active' : '') + '">' +
+          '<a href="../news/detail.html?id=' + news.id + '">' +
+          '<img src="' + (news.coverImage || '../images/hsh-h500.png') + '" style="width:100%;height:auto;">' +
+          '</a></div>';
+      });
+      inner.innerHTML = slidesHtml;
+    }
+
+    function renderGameGrid(games) {
+      var grid = document.getElementById('games-grid');
+      var shown = games.slice(0, 8);
+      if (!shown.length) { grid.innerHTML = '<p>暂无游戏数据</p>'; return; }
+      grid.innerHTML = shown.map(function (g) {
+        return (
+          '<div class="game-item">' +
+          '<a href="../games/introduction/detail.html?id=' + g.id + '"><img src="' + (g.coverImage || '../images/log2-removebg-preview.png') + '" alt="' + g.title + '"></a>' +
+          '<a href="../games/introduction/detail.html?id=' + g.id + '"><h3>' + g.title + '</h3></a>' +
+          '<p>' + (g.description ? g.description.substring(0, 20) : '') + '</p>' +
+          '<a href="../games/introduction/detail.html?id=' + g.id + '" class="view-details">查看详情</a>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    async function loadGuideBoxes(games) {
+      var container = document.getElementById('guides-container');
+      if (!games.length) { container.innerHTML = '<p>暂无攻略数据</p>'; return; }
+      var html = '';
+      for (var i = 0; i < games.length; i++) {
+        var g = games[i];
+        try {
+          var res = await window.Api.getGuidesByGame(g.id);
+          var guides = res.data;
+          var linksHtml = guides.length
+            ? guides.map(function (gd) {
+                return '<li><a href="../guides/detail.html?id=' + gd.id + '">' + gd.title + '</a></li>';
+              }).join('')
+            : '<li><p style="color:#999;">暂无攻略</p></li>';
+          html += '<div class="guide-box"><h3>' + g.title + '</h3><ul class="guide-list">' + linksHtml + '</ul></div>';
+        } catch (e) {
+          console.error('加载攻略失败:', e);
+        }
+      }
+      container.innerHTML = html || '<p>暂无攻略数据</p>';
+    }
+
+    function renderNewsList(newsList) {
+      var container = document.getElementById('news-items');
+      if (!newsList.length) { container.innerHTML = '<p>暂无新闻数据</p>'; return; }
+      container.innerHTML = newsList.map(function (n) {
+        var dateStr = n.createdAt ? n.createdAt.substring(0, 10) : '';
+        return (
+          '<div class="news-item">' +
+          '<div class="news-image"><img src="' + (n.coverImage || '../images/news1.webp') + '" alt="' + n.title + '"></div>' +
+          '<div class="news-content">' +
+          '<h3>' + n.title + '</h3>' +
+          '<p>' + (n.content ? n.content.replace(/<[^>]*>/g, '').substring(0, 80) + '...' : '') + '</p>' +
+          '<p class="news-date">' + dateStr + '</p>' +
+          '<a href="../news/detail.html?id=' + n.id + '" class="read-more">阅读更多</a>' +
+          '</div></div>'
+        );
+      }).join('');
+    }
+  </script>
+</body>
+
+</html>

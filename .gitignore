@@ -1,0 +1,21 @@
+# Maven build output
+iyou-backend/target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Claude Code (personal settings)
+.claude/settings.local.json
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.local

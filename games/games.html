@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏集合 - 爱游平台</title>
+    <link rel="stylesheet" href="../index/index.css">
+    <link rel="stylesheet" href="../bootstrap-4.6.0-dist/css/bootstrap.css">
+    <script src="../bootstrap-4.6.0-dist/js/jquery-3.5.1.slim.min.js"></script>
+    <script src="../bootstrap-4.6.0-dist/js/bootstrap.min.js"></script>
+    <script src="../scroll.js"></script>
+    <link rel="stylesheet" href="./games.css">
+</head>
+
+<body>
+    <nav class="navbar1">
+        <div class="nav1">
+            <a href="../index/index.html"><img src="../images/log2-removebg-preview.png" alt="Logo"></a>
+            <ul>
+                <li><a href="../index/index.html">首页</a></li>
+                <li><a href="../games/games.html">游戏集合</a></li>
+                <li><a href="../guides/guides.html">攻略</a></li>
+                <li><a href="../news/news.html">新闻</a></li>
+                <li><a href="../contact/contact.html">联系我们</a></li>
+                <li><a href="../auth/login.html">登录/注册</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="section-title mb-4">热门游戏</h2>
+        <div class="row" id="hot-games-container"></div>
+        <h2 class="section-title mb-4">其他游戏</h2>
+        <div class="row" id="other-games-container"></div>
+    </div>
+
+    <div class="footer" id="contact">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>关于我们</h3>
+                <p>这是我的毕业设计希望你们喜欢，本平台是致力于为玩家提供高质量的游戏体验。</p>
+            </div>
+            <div class="footer-section">
+                <h3>联系我们</h3>
+                <p>邮箱: contact@hnyz.com</p>
+                <p>电话: +123 456 7890</p>
+            </div>
+            <div class="footer-section">
+                <h3>关注我们</h3>
+                <ul class="social-links">
+                    <li>抖音:@test</li>
+                    <li>微博:@test</li>
+                    <li>小红书:@test</li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>法律声明</h3>
+                <p>版权所有 © 2024 爱游平台。保留所有权利。</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            window.Api.getGames()
+                .then(function (response) {
+                    var games = response.data;
+                    var hotContainer = document.getElementById('hot-games-container');
+                    var otherContainer = document.getElementById('other-games-container');
+                    hotContainer.innerHTML = '';
+                    otherContainer.innerHTML = '';
+
+                    if (!games.length) {
+                        hotContainer.innerHTML = '<p class="text-muted">暂无游戏数据，请检查后端服务是否启动。</p>';
+                        return;
+                    }
+
+                    games.forEach(function (game, index) {
+                        var cardHtml =
+                            '<div class="col-md-3 text-center mb-4">' +
+                            '<a href="./introduction/detail.html?id=' + game.id + '" class="game-link">' +
+                            '<div class="game-card">' +
+                            '<img src="' + (game.coverImage || '../images/log2-removebg-preview.png') + '" alt="' + game.title + '" class="img-fluid mb-2">' +
+                            '<h5>' + game.title + '</h5>' +
+                            '</div>' +
+                            '</a>' +
+                            '</div>';
+
+                        if (index < 2) {
+                            hotContainer.innerHTML += cardHtml;
+                        } else {
+                            otherContainer.innerHTML += cardHtml;
+                        }
+                    });
+
+                    if (!hotContainer.innerHTML) hotContainer.innerHTML = '<p class="text-muted">暂无热门游戏</p>';
+                    if (!otherContainer.innerHTML) otherContainer.innerHTML = '<p class="text-muted">暂无其他游戏</p>';
+                })
+                .catch(function (error) {
+                    console.error('获取游戏列表失败:', error);
+                    document.getElementById('hot-games-container').innerHTML = '<p class="text-danger">无法加载游戏数据，请检查后端服务是否启动。</p>';
+                });
+        });
+    </script>
+</body>
+
+</html>

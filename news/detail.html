@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新闻详情 - 爱游平台</title>
+  <link rel="stylesheet" href="../index/index.css">
+  <link rel="stylesheet" href="../bootstrap-4.6.0-dist/css/bootstrap.css">
+  <script src="../bootstrap-4.6.0-dist/js/jquery-3.5.1.slim.min.js"></script>
+  <script src="../bootstrap-4.6.0-dist/js/bootstrap.min.js"></script>
+  <link rel="stylesheet" href="news.css">
+  <link rel="stylesheet" href="newss/news.css">
+  <script src="../scroll.js"></script>
+</head>
+
+<body>
+  <nav class="navbar1">
+    <div class="nav1">
+      <a href="../index/index.html"><img src="../images/log2-removebg-preview.png" alt="Logo"></a>
+      <ul>
+        <li><a href="../index/index.html">首页</a></li>
+        <li><a href="../games/games.html">游戏集合</a></li>
+        <li><a href="../guides/guides.html">攻略</a></li>
+        <li><a href="../news/news.html">新闻</a></li>
+        <li><a href="../contact/contact.html">联系我们</a></li>
+        <li><a href="../auth/login.html">登录/注册</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="news-container" id="news-detail">
+    <div class="news-main-content">
+      <article class="news-article" id="news-article"></article>
+      <div class="news-sidebar">
+        <div class="hot-ranking">
+          <h3>热门排行</h3>
+          <ul id="hot-list"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer" id="contact">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>关于我们</h3>
+        <p>这是我的毕业设计希望你们喜欢，本平台是致力于为玩家提供高质量的游戏体验。</p>
+      </div>
+      <div class="footer-section">
+        <h3>联系我们</h3>
+        <p>邮箱: contact@hnyz.com</p>
+        <p>电话: +123 456 7890</p>
+      </div>
+      <div class="footer-section">
+        <h3>关注我们</h3>
+        <ul class="social-links">
+          <li>抖音:@test</li>
+          <li>微博:@test</li>
+          <li>小红书:@test</li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>法律声明</h3>
+        <p>版权所有 © 2024 爱游平台。保留所有权利。</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var id = new URLSearchParams(window.location.search).get('id');
+      if (id) {
+        loadNewsDetail(id);
+        loadHotNews();
+      } else {
+        document.getElementById('news-detail').innerHTML = '<p style="text-align:center;padding:80px;">缺少新闻ID参数</p>';
+      }
+    });
+
+    async function loadNewsDetail(id) {
+      try {
+        var res = await window.Api.getNewsById(id);
+        var news = res.data;
+        document.title = news.title + ' - 爱游平台';
+
+        var dateStr = news.createdAt ? news.createdAt.substring(0, 10) : '';
+        var coverImg = news.coverImage || '../images/news1.webp';
+
+        document.getElementById('news-article').innerHTML =
+          '<h1>' + news.title + '</h1>' +
+          '<p class="news-meta"><span>' + dateStr + '</span><span>阅读 ' + (news.views || 0) + '</span></p>' +
+          (news.coverImage ? '<img src="' + coverImg + '" alt="' + news.title + '" style="max-width:100%;border-radius:8px;margin-bottom:20px;">' : '') +
+          '<div class="news-content-body">' + (news.content || '暂无内容') + '</div>';
+      } catch (e) {
+        console.error('加载新闻详情失败:', e);
+        document.getElementById('news-article').innerHTML = '<p style="color:red;">加载失败，请检查后端服务是否启动。</p>';
+      }
+    }
+
+    async function loadHotNews() {
+      try {
+        var res = await window.Api.getNewsHot();
+        var list = res.data;
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+          var n = list[i];
+          html += '<li><span class="rank-num">' + (i + 1) + '</span>' +
+            '<a href="../news/detail.html?id=' + n.id + '">' + n.title + '</a>' +
+            '<span class="view-count">' + (n.views || 0) + '阅读</span></li>';
+        }
+        document.getElementById('hot-list').innerHTML = html || '<li>暂无数据</li>';
+      } catch (e) {
+        console.error('加载热门新闻失败:', e);
+      }
+    }
+  </script>
+</body>
+
+</html>
